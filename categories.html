@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Real Time Categories Dashboard</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+
+<style>
+
+body{
+background:
+linear-gradient(
+135deg,
+#ecfeff,
+#f0fdf4,
+#eff6ff
+);
+}
+
+.glow-card{
+transition:0.4s;
+}
+
+.glow-card:hover{
+transform:translateY(-8px);
+box-shadow:
+0 0 35px rgba(59,130,246,0.2);
+}
+
+.live-dot{
+width:12px;
+height:12px;
+border-radius:50%;
+background:#22c55e;
+animation:pulse 1s infinite;
+}
+
+@keyframes pulse{
+
+0%{
+transform:scale(1);
+opacity:1;
+}
+
+50%{
+transform:scale(1.7);
+opacity:0.5;
+}
+
+100%{
+transform:scale(1);
+opacity:1;
+}
+
+}
+
+.chart-animate{
+animation:rotateChart 8s linear infinite;
+}
+
+@keyframes rotateChart{
+
+0%{
+transform:rotate(0deg);
+}
+
+100%{
+transform:rotate(360deg);
+}
+
+}
+.gradient-bg{
+background:
+linear-gradient(
+135deg,
+#eff6ff,
+#f0fdf4,
+#fdf2f8
+);
+}
+</style>
+
+</head>
+
+<body class="overflow-x-hidden">
+
+<!-- ====================================== -->
+<!-- MAIN LAYOUT -->
+<!-- ====================================== -->
+
+<div class="flex min-h-screen">
+
+<!-- ====================================== -->
+<!-- SIDEBAR -->
+<!-- ====================================== -->
+
+<aside
+id="sidebar"
+class="fixed lg:static top-0 left-0 w-72 h-full bg-gradient-to-b from-slate-900 via-blue-900 to-slate-800 text-white transform -translate-x-full lg:translate-x-0 transition-transform duration-300 z-50 overflow-y-auto">
+
+<!-- LOGO -->
+
+<div class="p-6 border-b border-slate-700">
+
+<div class="flex justify-between items-center">
+
+<div class="flex items-center gap-4">
+
+<div
+class="bg-green-500 w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg">
+
+<i class="fa-solid fa-layer-group text-2xl"></i>
+
+</div>
+
+<div>
+
+<h1 class="text-3xl font-black">
+Inventory
+</h1>
+
+<p class="text-slate-300 text-sm">
+Real Time Categories
+</p>
+
+</div>
+
+</div>
+
+<button
+id="closeSidebar"
+class="lg:hidden text-3xl">
+
+×
+
+</button>
+
+</div>
+
+</div>
+
+<!-- LIVE STATUS -->
+
+<div class="p-6">
+
+<div
+class="bg-slate-800 rounded-2xl p-5 flex justify-between items-center">
+
+<div>
+
+<h2 class="font-bold text-lg">
+Inventory Sync
+</h2>
+
+<p class="text-slate-400 text-sm">
+Live Categories Active
+</p>
+
+</div>
+
+<div class="live-dot"></div>
+
+</div>
+
+</div>
+
+<!-- MENU -->
+
+<nav class="p-6 space-y-3">
+
+<a
+href="dashboard.html"
+class="flex items-center gap-4 hover:bg-slate-700 p-4 rounded-2xl transition">
+
+<i class="fa-solid fa-chart-line text-xl"></i>
+
+<span class="text-lg font-semibold">
+Dashboard
+</span>
+
+</a>
+
+<a
+href="Products.html"
+class="flex items-center gap-4 hover:bg-slate-700 p-4 rounded-2xl transition">
+
+<i class="fa-solid fa-box text-xl"></i>
+
+<span class="text-lg font-semibold">
+Products
+</span>
+
+</a>
+
+<a
+href="categories.html"
+class="flex items-center gap-4 bg-green-600 p-4 rounded-2xl shadow-lg">
+
+<i class="fa-solid fa-layer-group text-xl"></i>
+
+<span class="text-lg font-semibold">
+Categories
+</span>
+
+</a>
+
+<a
+href="Stock.html"
+class="flex items-center gap-4 hover:bg-slate-700 p-4 rounded-2xl transition">
+
+<i class="fa-solid fa-warehouse text-xl"></i>
+
+<span class="text-lg font-semibold">
+Stock
+</span>
+
+</a>
+
+<a
+href="Suppliers.html"
+class="flex items-center gap-4 hover:bg-slate-700 p-4 rounded-2xl transition">
+
+<i class="fa-solid fa-truck text-xl"></i>
+
+<span class="text-lg font-semibold">
+Suppliers
+</span>
+
+</a>
+
+<a
+href="reports.html"
+class="flex items-center gap-4 hover:bg-slate-700 p-4 rounded-2xl transition">
+
+<i class="fa-solid fa-chart-pie text-xl"></i>
+
+<span class="text-lg font-semibold">
+Reports
+</span>
+
+</a>
+
+</nav>
+
+<!-- BUTTONS -->
+
+<div class="p-6 space-y-4">
+
+<button
+onclick="toggleDarkMode()"
+class="w-full bg-slate-700 hover:bg-slate-600 py-3 rounded-xl transition">
+
+Dark Mode
+
+</button>
+
+<button
+onclick="refreshCategories()"
+class="w-full bg-green-600 hover:bg-green-500 py-3 rounded-xl transition">
+
+Refresh
+
+</button>
+
+<button
+onclick="logout()"
+class="w-full bg-red-600 hover:bg-red-500 py-3 rounded-xl transition">
+
+Logout
+
+</button>
+
+</div>
+
+</aside>
+
+<!-- ====================================== -->
+<!-- MAIN CONTENT -->
+<!-- ====================================== -->
+
+<div class="flex-1">
+
+<!-- TOPBAR -->
+
+<header
+class="bg-white/80 backdrop-blur-md shadow sticky top-0 z-40 px-5 py-4 flex justify-between items-center">
+
+<div class="flex items-center gap-5">
+
+<button
+id="menuBtn"
+class="lg:hidden text-3xl text-green-700">
+
+☰
+
+</button>
+
+<div>
+
+<h1 class="text-4xl font-black text-slate-800">
+Categories Dashboard
+</h1>
+
+<p class="text-slate-500">
+Real Time Inventory Monitoring
+</p>
+
+</div>
+
+</div>
+
+<div class="flex gap-4">
+
+<div
+class="bg-green-100 text-green-700 px-5 py-3 rounded-2xl font-bold flex items-center gap-3">
+
+<div class="live-dot"></div>
+
+LIVE
+
+</div>
+
+</div>
+
+</header>
+
+<!-- PAGE CONTENT -->
+
+<div class="p-5 md:p-8">
+
+<!-- LIVE BAR -->
+
+<div
+class="bg-white rounded-3xl shadow-lg p-5 flex justify-between items-center mb-10">
+
+<div class="flex items-center gap-4">
+
+<div class="live-dot"></div>
+
+<h2 class="text-xl font-bold text-slate-700">
+Inventory Categories Running
+</h2>
+
+</div>
+
+<p
+id="liveTime"
+class="font-bold text-slate-500">
+
+00:00:00
+
+</p>
+
+</div>
+
+<!-- DASHBOARD CARDS -->
+
+<div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-6 mb-10">
+
+<!-- CARD -->
+
+<div
+class="bg-white p-6 rounded-3xl shadow-lg text-center glow-card">
+
+<div
+class="w-20 h-20 rounded-full bg-blue-100 flex items-center justify-center mx-auto mb-5">
+
+<i class="fa-solid fa-layer-group text-4xl text-blue-700"></i>
+
+</div>
+
+<h3 class="text-xl font-bold text-slate-700">
+Total Categories
+</h3>
+
+<p
+id="totalCategories"
+class="text-5xl text-blue-700 font-black mt-4">
+
+6
+
+</p>
+
+</div>
+
+<!-- CARD -->
+
+<div
+class="bg-white p-6 rounded-3xl shadow-lg text-center glow-card">
+
+<div
+class="w-20 h-20 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-5">
+
+<i class="fa-solid fa-box text-4xl text-green-700"></i>
+
+</div>
+
+<h3 class="text-xl font-bold text-slate-700">
+Total Products
+</h3>
+
+<p
+id="totalProducts"
+class="text-5xl text-green-700 font-black mt-4">
+
+475
+
+</p>
+
+</div>
+
+<!-- CARD -->
+
+<div
+class="bg-white p-6 rounded-3xl shadow-lg text-center glow-card">
+
+<div
+class="w-20 h-20 rounded-full bg-purple-100 flex items-center justify-center mx-auto mb-5">
+
+<i class="fa-solid fa-trophy text-4xl text-purple-700"></i>
+
+</div>
+
+<h3 class="text-xl font-bold text-slate-700">
+Best Category
+</h3>
+
+<p
+id="bestCategory"
+class="text-3xl text-purple-700 font-black mt-4">
+
+Grocery
+
+</p>
+
+</div>
+
+<!-- CARD -->
+
+<div
+class="bg-white p-6 rounded-3xl shadow-lg text-center glow-card">
+
+<div
+class="w-20 h-20 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-5">
+
+<i class="fa-solid fa-triangle-exclamation text-4xl text-red-700"></i>
+
+</div>
+
+<h3 class="text-xl font-bold text-slate-700">
+Low Categories
+</h3>
+
+<p
+id="lowProducts"
+class="text-5xl text-red-700 font-black mt-4">
+
+2
+
+</p>
+
+</div>
+
+</div>
+
+<!-- SEARCH -->
+
+<div
+class="bg-white p-6 rounded-3xl shadow-lg mb-10">
+
+<div class="grid md:grid-cols-3 gap-5">
+
+<input
+type="text"
+id="searchCategory"
+placeholder="Search Category"
+class="border-2 border-slate-200 focus:border-green-500 outline-none p-4 rounded-2xl"
+onkeyup="filterCategories()">
+
+<select
+id="sortFilter"
+class="border-2 border-slate-200 focus:border-green-500 outline-none p-4 rounded-2xl">
+
+<option value="default">
+Sort Categories
+</option>
+
+<option value="high">
+Highest Products
+</option>
+
+<option value="low">
+Lowest Products
+</option>
+
+</select>
+
+<button
+onclick="sortCategories()"
+class="bg-gradient-to-r from-blue-600 to-emerald-500 text-white rounded-2xl shadow-lg hover:opacity-90 transition">
+
+Apply Filter
+
+</button>
+
+</div>
+
+</div>
+
+<!-- CATEGORY CARDS -->
+
+<div
+id="categoryContainer"
+class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+
+</div>
+
+<!-- ANALYTICS -->
+
+<div
+class="bg-white rounded-3xl shadow-lg p-8 mt-12">
+
+<div class="flex justify-between items-center mb-8">
+
+<h2 class="text-3xl font-bold text-slate-700">
+Category Analytics
+</h2>
+
+<button
+onclick="rotateChart()"
+class="bg-blue-600 hover:bg-blue-500 text-white px-5 py-3 rounded-2xl">
+
+Refresh Chart
+
+</button>
+
+</div>
+
+<div class="flex justify-center">
+
+<div
+id="pieChart"
+class="w-80 h-80 rounded-full chart-animate"
+
+style="background:
+conic-gradient(
+#2563eb 0% 35%,
+#16a34a 35% 60%,
+#dc2626 60% 80%,
+#7c3aed 80% 100%
+);">
+
+</div>
+
+</div>
+
+</div>
+
+<!-- HISTORY -->
+
+<div
+class="bg-white rounded-3xl shadow-lg p-8 mt-12">
+
+<div class="flex justify-between items-center mb-8">
+
+<h2 class="text-3xl font-bold text-slate-700">
+Recent Category Activity
+</h2>
+
+<button
+onclick="clearHistory()"
+class="bg-red-600 hover:bg-red-500 text-white px-5 py-3 rounded-2xl">
+
+Clear History
+
+</button>
+
+</div>
+
+<div
+id="historyContainer"
+class="space-y-5">
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- ====================================== -->
+<!-- JAVASCRIPT -->
+<!-- ====================================== -->
+
+<script>
+
+// SIDEBAR
+
+const sidebar =
+document.getElementById("sidebar");
+
+const menuBtn =
+document.getElementById("menuBtn");
+
+const closeSidebar =
+document.getElementById("closeSidebar");
+
+menuBtn.addEventListener("click",()=>{
+
+sidebar.classList.remove("-translate-x-full");
+
+});
+
+closeSidebar.addEventListener("click",()=>{
+
+sidebar.classList.add("-translate-x-full");
+
+});
+
+// DARK MODE
+
+let darkMode = false;
+
+function toggleDarkMode(){
+
+darkMode = !darkMode;
+
+// BODY
+
+if(darkMode){
+
+document.body.classList.remove("bg-gray-100");
+
+document.body.classList.add("bg-slate-900");
+
+}else{
+
+document.body.classList.remove("bg-slate-900");
+
+document.body.classList.add("bg-gray-100");
+
+}
+
+// CARDS
+
+document.querySelectorAll(".bg-white,.bg-slate-800")
+.forEach(card => {
+
+if(darkMode){
+
+card.classList.remove("bg-white");
+
+card.classList.add("bg-slate-800");
+
+}else{
+
+card.classList.remove("bg-slate-800");
+
+card.classList.add("bg-white");
+
+}
+
+});
+
+// TEXT
+
+document.querySelectorAll(
+"h1,h2,h3,p,span,td,th,label"
+).forEach(text => {
+
+if(darkMode){
+
+text.classList.add("text-white");
+
+}else{
+
+text.classList.remove("text-white");
+
+}
+
+});
+
+// INPUTS
+
+document.querySelectorAll(
+"input,select"
+).forEach(input => {
+
+if(darkMode){
+
+input.classList.add(
+"bg-slate-700",
+"text-white",
+"border-slate-600"
+);
+
+}else{
+
+input.classList.remove(
+"bg-slate-700",
+"text-white",
+"border-slate-600"
+);
+
+}
+
+});
+
+// TABLE HEAD
+
+document.querySelectorAll("thead")
+.forEach(head => {
+
+if(darkMode){
+
+head.classList.remove("bg-gray-200");
+
+head.classList.add("bg-slate-700");
+
+}else{
+
+head.classList.remove("bg-slate-700");
+
+head.classList.add("bg-gray-200");
+
+}
+
+});
+
+}
+
+// CATEGORY DATA
+
+let categories = [
+
+{
+name:"Electronics",
+products:120,
+color:"blue"
+},
+
+{
+name:"Fashion",
+products:80,
+color:"red"
+},
+
+{
+name:"Accessories",
+products:150,
+color:"green"
+},
+
+{
+name:"Furniture",
+products:40,
+color:"purple"
+},
+
+{
+name:"Sports",
+products:60,
+color:"orange"
+},
+
+{
+name:"Books",
+products:25,
+color:"pink"
+}
+
+];
+
+// DOM
+
+const container =
+document.getElementById("categoryContainer");
+
+const historyContainer =
+document.getElementById("historyContainer");
+
+// LOAD CATEGORIES
+
+function loadCategories(data = categories){
+
+container.innerHTML = "";
+
+data.forEach(category=>{
+
+container.innerHTML += `
+
+<div
+class="bg-white p-8 rounded-3xl shadow-lg text-center glow-card">
+
+<div
+class="w-24 h-24 mx-auto rounded-full bg-${category.color}-100 flex items-center justify-center mb-5">
+
+<i
+class="fa-solid fa-box text-5xl text-${category.color}-700"></i>
+
+</div>
+
+<h2
+class="text-3xl font-black text-${category.color}-700">
+
+${category.name}
+
+</h2>
+
+<p
+class="text-6xl font-black mt-5">
+
+${category.products}
+
+</p>
+
+<p class="text-slate-500 mt-3">
+Products
+</p>
+
+<div class="flex flex-wrap justify-center gap-3 mt-8">
+
+<button
+onclick="showCategory('${category.name}')"
+class="bg-${category.color}-600 hover:bg-${category.color}-500 text-white px-5 py-2 rounded-xl">
+
+View
+
+</button>
+
+<button
+onclick="editCategory('${category.name}')"
+class="bg-green-600 hover:bg-green-500 text-white px-5 py-2 rounded-xl">
+
+Edit
+
+</button>
+
+<button
+onclick="deleteCategory('${category.name}')"
+class="bg-red-600 hover:bg-red-500 text-white px-5 py-2 rounded-xl">
+
+Delete
+
+</button>
+
+</div>
+
+</div>
+
+`;
+
+});
+
+}
+
+loadCategories();
+
+// FILTER
+
+function filterCategories(){
+
+const search =
+document.getElementById("searchCategory")
+.value.toLowerCase();
+
+const filtered =
+categories.filter(category=>
+
+category.name.toLowerCase()
+.includes(search)
+
+);
+
+loadCategories(filtered);
+
+}
+
+// SORT
+
+function sortCategories(){
+
+const filter =
+document.getElementById("sortFilter")
+.value;
+
+if(filter === "high"){
+
+categories.sort((a,b)=>
+
+b.products - a.products
+
+);
+
+}
+
+if(filter === "low"){
+
+categories.sort((a,b)=>
+
+a.products - b.products
+
+);
+
+}
+
+loadCategories();
+
+}
+
+// VIEW
+
+function showCategory(name){
+
+alert(`${name} Category Opened`);
+
+addHistory(`${name} Viewed`);
+
+}
+
+// EDIT
+
+function editCategory(name){
+
+const newValue =
+prompt(`Update Products Count for ${name}`);
+
+categories.forEach(category=>{
+
+if(category.name === name){
+
+category.products =
+Number(newValue);
+
+}
+
+});
+
+loadCategories();
+
+addHistory(`${name} Updated`);
+
+}
+
+// DELETE
+
+function deleteCategory(name){
+
+if(confirm(`Delete ${name}?`)){
+
+categories =
+categories.filter(category=>
+
+category.name !== name
+
+);
+
+loadCategories();
+
+addHistory(`${name} Deleted`);
+
+}
+
+}
+
+// REFRESH
+
+function refreshCategories(){
+
+loadCategories();
+
+alert("Categories Refreshed Successfully");
+
+}
+
+// CHART
+
+function rotateChart(){
+
+const chart =
+document.getElementById("pieChart");
+
+chart.style.transform =
+"rotate(360deg) scale(1.1)";
+
+setTimeout(()=>{
+
+chart.style.transform =
+"rotate(0deg) scale(1)";
+
+},1000);
+
+}
+
+// HISTORY
+
+function addHistory(message){
+
+historyContainer.innerHTML += `
+
+<div
+class="border-l-4 border-green-600 pl-5">
+
+<h3 class="font-bold text-xl text-slate-700">
+
+${message}
+
+</h3>
+
+<p class="text-slate-500">
+
+${new Date().toLocaleString()}
+
+</p>
+
+</div>
+
+`;
+
+}
+
+addHistory("Inventory Category System Started");
+
+// CLEAR HISTORY
+
+function clearHistory(){
+
+historyContainer.innerHTML =
+
+`<p class="text-slate-500">
+No History Available
+</p>`;
+
+}
+
+// LIVE TIME
+
+function updateTime(){
+
+document.getElementById(
+"liveTime"
+).innerHTML =
+
+new Date().toLocaleTimeString();
+
+}
+
+setInterval(updateTime,1000);
+
+updateTime();
+
+// LOGOUT
+
+function logout(){
+
+alert("Logout Successful");
+
+}
+
+</script>
+
+</body>
+
+</html>

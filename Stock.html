@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Real Time Stock Management</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+
+<style>
+
+body{
+
+background:
+linear-gradient(
+135deg,
+#ecfeff,
+#f0fdf4,
+#eff6ff
+);
+
+}
+
+.glow-card{
+
+transition:0.4s;
+
+}
+
+.glow-card:hover{
+
+transform:translateY(-10px);
+
+box-shadow:
+0 0 30px rgba(59,130,246,0.2);
+
+}
+
+.live-dot{
+
+width:12px;
+height:12px;
+background:#22c55e;
+border-radius:50%;
+
+animation:pulse 1s infinite;
+
+}
+
+@keyframes pulse{
+
+0%{
+transform:scale(1);
+opacity:1;
+}
+
+50%{
+transform:scale(1.7);
+opacity:0.4;
+}
+
+100%{
+transform:scale(1);
+opacity:1;
+}
+
+}
+
+.table-row:hover{
+
+background:#f0fdf4;
+
+transition:0.3s;
+
+}
+
+.stock-bar{
+
+height:8px;
+border-radius:20px;
+
+background:
+linear-gradient(
+90deg,
+#22c55e,
+#3b82f6
+);
+
+}
+
+.rotate{
+
+animation:rotateBg 8s linear infinite;
+
+}
+
+@keyframes rotateBg{
+
+0%{
+transform:rotate(0deg);
+}
+
+100%{
+transform:rotate(360deg);
+}
+
+}
+.gradient-bg{
+background:
+linear-gradient(
+135deg,
+#eff6ff,
+#f0fdf4,
+#fdf2f8
+);
+}
+</style>
+
+</head>
+
+<body class="overflow-x-hidden">
+
+<!-- ====================================== -->
+<!-- MAIN LAYOUT -->
+<!-- ====================================== -->
+
+<div class="flex min-h-screen">
+
+<!-- ====================================== -->
+<!-- SIDEBAR -->
+<!-- ====================================== -->
+
+<aside
+id="sidebar"
+class="fixed lg:static top-0 left-0 w-72 h-full bg-gradient-to-b from-slate-900 via-blue-900 to-slate-800 text-white transform -translate-x-full lg:translate-x-0 transition-transform duration-300 z-50 overflow-y-auto">
+
+<!-- LOGO -->
+
+<div class="p-6 border-b border-slate-700">
+
+<div class="flex justify-between items-center">
+
+<div class="flex items-center gap-4">
+
+<div
+class="w-14 h-14 bg-green-500 rounded-2xl flex items-center justify-center shadow-lg">
+
+<i class="fa-solid fa-warehouse text-2xl"></i>
+
+</div>
+
+<div>
+
+<h1 class="text-3xl font-black">
+Inventory
+</h1>
+
+<p class="text-slate-300 text-sm">
+Real Time Stock System
+</p>
+
+</div>
+
+</div>
+
+<button
+id="closeSidebar"
+class="lg:hidden text-3xl">
+
+×
+
+</button>
+
+</div>
+
+</div>
+
+<!-- LIVE STATUS -->
+
+<div class="p-6">
+
+<div
+class="bg-slate-800 rounded-2xl p-5 flex justify-between items-center">
+
+<div>
+
+<h2 class="font-bold text-lg">
+Live Inventory
+</h2>
+
+<p class="text-slate-400 text-sm">
+Stock Sync Running
+</p>
+
+</div>
+
+<div class="live-dot"></div>
+
+</div>
+
+</div>
+
+<!-- MENU -->
+
+<nav class="p-6 space-y-3">
+
+<a
+href="dashboard.html"
+class="flex items-center gap-4 p-4 rounded-2xl hover:bg-slate-700 transition">
+
+<i class="fa-solid fa-chart-line text-xl"></i>
+
+<span class="text-lg font-semibold">
+Dashboard
+</span>
+
+</a>
+
+<a
+href="Products.html"
+class="flex items-center gap-4 p-4 rounded-2xl hover:bg-slate-700 transition">
+
+<i class="fa-solid fa-box text-xl"></i>
+
+<span class="text-lg font-semibold">
+Products
+</span>
+
+</a>
+
+<a
+href="categories.html"
+class="flex items-center gap-4 p-4 rounded-2xl hover:bg-slate-700 transition">
+
+<i class="fa-solid fa-layer-group text-xl"></i>
+
+<span class="text-lg font-semibold">
+Categories
+</span>
+
+</a>
+
+<a
+href="Stock.html"
+class="flex items-center gap-4 bg-green-600 p-4 rounded-2xl shadow-lg">
+
+<i class="fa-solid fa-warehouse text-xl"></i>
+
+<span class="text-lg font-semibold">
+Stock
+</span>
+
+</a>
+
+<a
+href="Suppliers.html"
+class="flex items-center gap-4 p-4 rounded-2xl hover:bg-slate-700 transition">
+
+<i class="fa-solid fa-truck text-xl"></i>
+
+<span class="text-lg font-semibold">
+Suppliers
+</span>
+
+</a>
+
+<a
+href="reports.html"
+class="flex items-center gap-4 p-4 rounded-2xl hover:bg-slate-700 transition">
+
+<i class="fa-solid fa-chart-pie text-xl"></i>
+
+<span class="text-lg font-semibold">
+Reports
+</span>
+
+</a>
+
+</nav>
+
+<!-- BUTTONS -->
+
+<div class="p-6 space-y-4">
+
+<button
+onclick="toggleDarkMode()"
+class="w-full bg-slate-700 hover:bg-slate-600 py-3 rounded-xl transition">
+
+Dark Mode
+
+</button>
+
+<button
+onclick="showLowStock()"
+class="w-full bg-red-600 hover:bg-red-500 py-3 rounded-xl transition">
+
+Low Stock Alert
+
+</button>
+
+<button
+onclick="refreshStock()"
+class="w-full bg-green-600 hover:bg-green-500 py-3 rounded-xl transition">
+
+Refresh Stock
+
+</button>
+
+</div>
+
+</aside>
+
+<!-- ====================================== -->
+<!-- MAIN CONTENT -->
+<!-- ====================================== -->
+
+<div class="flex-1">
+
+<!-- TOPBAR -->
+
+<header
+class="bg-white/80 backdrop-blur-md shadow sticky top-0 z-40 px-5 py-4 flex justify-between items-center">
+
+<div class="flex items-center gap-5">
+
+<button
+id="menuBtn"
+class="lg:hidden text-3xl text-green-700">
+
+☰
+
+</button>
+
+<div>
+
+<h1 class="text-4xl font-black text-slate-800">
+Stock Management
+</h1>
+
+<p class="text-slate-500">
+Real Time Inventory Monitoring
+</p>
+
+</div>
+
+</div>
+
+<div
+class="bg-green-100 text-green-700 px-5 py-3 rounded-2xl font-bold flex items-center gap-3">
+
+<div class="live-dot"></div>
+
+LIVE
+
+</div>
+
+</header>
+
+<!-- CONTENT -->
+
+<div class="p-5 md:p-8">
+
+<!-- LIVE TIME -->
+
+<div
+class="bg-white rounded-3xl shadow-lg p-5 flex justify-between items-center mb-10">
+
+<div class="flex items-center gap-4">
+
+<div class="live-dot"></div>
+
+<h2 class="text-xl font-bold text-slate-700">
+Inventory System Active
+</h2>
+
+</div>
+
+<p
+id="liveTime"
+class="font-bold text-slate-500">
+
+00:00:00
+
+</p>
+
+</div>
+
+<!-- DASHBOARD CARDS -->
+
+<div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-6 mb-10">
+
+<!-- CARD -->
+
+<div
+class="bg-white p-6 rounded-3xl shadow-lg text-center glow-card">
+
+<div
+class="w-20 h-20 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-5">
+
+<i class="fa-solid fa-check text-4xl text-green-700"></i>
+
+</div>
+
+<h3 class="text-xl font-bold text-slate-700">
+Available Stock
+</h3>
+
+<p
+id="availableStock"
+class="text-5xl text-green-700 font-black mt-4">
+
+0
+
+</p>
+
+</div>
+
+<!-- CARD -->
+
+<div
+class="bg-white p-6 rounded-3xl shadow-lg text-center glow-card">
+
+<div
+class="w-20 h-20 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-5">
+
+<i class="fa-solid fa-triangle-exclamation text-4xl text-red-700"></i>
+
+</div>
+
+<h3 class="text-xl font-bold text-slate-700">
+Low Stock
+</h3>
+
+<p
+id="lowStock"
+class="text-5xl text-red-700 font-black mt-4">
+
+0
+
+</p>
+
+</div>
+
+<!-- CARD -->
+
+<div
+class="bg-white p-6 rounded-3xl shadow-lg text-center glow-card">
+
+<div
+class="w-20 h-20 rounded-full bg-gray-200 flex items-center justify-center mx-auto mb-5">
+
+<i class="fa-solid fa-ban text-4xl text-gray-700"></i>
+
+</div>
+
+<h3 class="text-xl font-bold text-slate-700">
+Out Of Stock
+</h3>
+
+<p
+id="outStock"
+class="text-5xl text-gray-700 font-black mt-4">
+
+0
+
+</p>
+
+</div>
+
+<!-- CARD -->
+
+<div
+class="bg-white p-6 rounded-3xl shadow-lg text-center glow-card">
+
+<div
+class="w-20 h-20 rounded-full bg-blue-100 flex items-center justify-center mx-auto mb-5">
+
+<i class="fa-solid fa-boxes-stacked text-4xl text-blue-700"></i>
+
+</div>
+
+<h3 class="text-xl font-bold text-slate-700">
+Total Products
+</h3>
+
+<p
+id="totalProducts"
+class="text-5xl text-blue-700 font-black mt-4">
+
+0
+
+</p>
+
+</div>
+
+</div>
+
+<!-- SEARCH -->
+
+<div
+class="bg-white rounded-3xl shadow-lg p-6 mb-10">
+
+<div class="grid md:grid-cols-3 gap-5">
+
+<input
+type="text"
+id="searchInput"
+placeholder="Search Product"
+class="border-2 border-slate-200 focus:border-green-500 outline-none p-4 rounded-2xl">
+
+<select
+id="statusFilter"
+class="border-2 border-slate-200 focus:border-green-500 outline-none p-4 rounded-2xl">
+
+<option value="All">
+All Status
+</option>
+
+<option value="Available">
+Available
+</option>
+
+<option value="Low Stock">
+Low Stock
+</option>
+
+<option value="Out Of Stock">
+Out Of Stock
+</option>
+
+</select>
+
+<button
+onclick="filterProducts()"
+class="bg-gradient-to-r from-blue-600 to-emerald-500 text-white rounded-2xl shadow-lg hover:opacity-90 transition">
+
+Search
+
+</button>
+
+</div>
+
+</div>
+
+<!-- TABLE -->
+
+<div
+class="bg-white rounded-3xl shadow-lg overflow-x-auto">
+
+<table class="w-full text-left min-w-[900px]">
+
+<thead class="bg-slate-100">
+
+<tr>
+
+<th class="p-5">Product</th>
+<th class="p-5">Stock</th>
+<th class="p-5">Progress</th>
+<th class="p-5">Status</th>
+<th class="p-5">History</th>
+<th class="p-5">Actions</th>
+
+</tr>
+
+</thead>
+
+<tbody id="stockTable">
+
+</tbody>
+
+</table>
+
+</div>
+
+<!-- HISTORY -->
+
+<div
+class="bg-white p-8 rounded-3xl shadow-lg mt-10">
+
+<div class="flex justify-between items-center mb-8">
+
+<h2 class="text-3xl font-bold text-slate-700">
+Inventory History
+</h2>
+
+<button
+onclick="clearHistory()"
+class="bg-red-600 hover:bg-red-500 text-white px-5 py-3 rounded-2xl">
+
+Clear History
+
+</button>
+
+</div>
+
+<div
+id="historyContainer"
+class="space-y-5">
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- ====================================== -->
+<!-- JAVASCRIPT -->
+<!-- ====================================== -->
+
+<script>
+
+// SIDEBAR
+
+const sidebar =
+document.getElementById("sidebar");
+
+const menuBtn =
+document.getElementById("menuBtn");
+
+const closeSidebar =
+document.getElementById("closeSidebar");
+
+menuBtn.addEventListener("click",()=>{
+
+sidebar.classList.remove("-translate-x-full");
+
+});
+
+closeSidebar.addEventListener("click",()=>{
+
+sidebar.classList.add("-translate-x-full");
+
+});
+
+// DARK MODE
+
+function toggleDarkMode(){
+
+document.body.classList.toggle("bg-slate-900");
+
+}
+
+// PRODUCTS
+
+let products = [
+
+{
+name:"Laptop",
+stock:15,
+history:"Stock Updated"
+},
+
+{
+name:"shirt",
+stock:3,
+history:"Low Stock Alert"
+},
+
+{
+name:"Chair",
+stock:0,
+history:"Out Of Stock"
+},
+
+{
+name:"Mobile",
+stock:20,
+history:"Stock Added"
+},
+
+{
+name:"Headphone",
+stock:5,
+history:"Low Stock"
+},
+
+{
+name:"Table",
+stock:12,
+history:"Stock Updated"
+}
+
+];
+
+// DOM
+
+const table =
+document.getElementById("stockTable");
+
+const historyContainer =
+document.getElementById("historyContainer");
+
+// RENDER STOCK
+
+function renderStock(data = products){
+
+table.innerHTML = "";
+
+let available = 0;
+let low = 0;
+let out = 0;
+
+data.forEach((product,index)=>{
+
+let status =
+"Available";
+
+let color =
+"text-green-700";
+
+if(product.stock <= 5){
+
+status = "Low Stock";
+
+color = "text-red-700";
+
+low++;
+
+}
+
+if(product.stock === 0){
+
+status = "Out Of Stock";
+
+color = "text-gray-700";
+
+out++;
+
+}
+
+if(product.stock > 5){
+
+available++;
+
+}
+
+table.innerHTML += `
+
+<tr class="border-b table-row">
+
+<td class="p-5 font-bold">
+
+${product.name}
+
+</td>
+
+<td class="p-5 ${color} font-bold">
+
+${product.stock}
+
+</td>
+
+<td class="p-5">
+
+<div class="bg-gray-200 rounded-full h-3 w-full">
+
+<div
+class="stock-bar"
+style="width:${product.stock * 5}%">
+
+</div>
+
+</div>
+
+</td>
+
+<td class="p-5 ${color} font-bold">
+
+${status}
+
+</td>
+
+<td class="p-5">
+
+${product.history}
+
+</td>
+
+<td class="p-5 flex flex-wrap gap-3">
+
+<button
+onclick="stockIn(${index})"
+class="bg-green-600 hover:bg-green-500 text-white px-4 py-2 rounded-xl">
+
+Stock In
+
+</button>
+
+<button
+onclick="stockOut(${index})"
+class="bg-red-600 hover:bg-red-500 text-white px-4 py-2 rounded-xl">
+
+Stock Out
+
+</button>
+
+<button
+onclick="showDetails(${index})"
+class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-xl">
+
+View
+
+</button>
+
+</td>
+
+</tr>
+
+`;
+
+});
+
+document.getElementById("availableStock")
+.innerText = available;
+
+document.getElementById("lowStock")
+.innerText = low;
+
+document.getElementById("outStock")
+.innerText = out;
+
+document.getElementById("totalProducts")
+.innerText = data.length;
+
+}
+
+renderStock();
+
+// STOCK IN
+
+function stockIn(index){
+
+products[index].stock++;
+
+products[index].history =
+"Stock Increased";
+
+addHistory(
+`${products[index].name} Stock Increased`
+);
+
+renderStock();
+
+}
+
+// STOCK OUT
+
+function stockOut(index){
+
+if(products[index].stock > 0){
+
+products[index].stock--;
+
+products[index].history =
+"Stock Reduced";
+
+addHistory(
+`${products[index].name} Stock Reduced`
+);
+
+renderStock();
+
+}else{
+
+alert("Stock Already Empty");
+
+}
+
+}
+
+// VIEW
+
+function showDetails(index){
+
+alert(
+
+`Product:
+${products[index].name}
+
+Current Stock:
+${products[index].stock}
+
+History:
+${products[index].history}`
+
+);
+
+}
+
+// LOW STOCK
+
+function showLowStock(){
+
+const lowProducts =
+products.filter(product =>
+product.stock <= 5
+);
+
+let message =
+"Low Stock Products:\n\n";
+
+lowProducts.forEach(product=>{
+
+message +=
+`${product.name}
+(Stock: ${product.stock})\n`;
+
+});
+
+alert(message);
+
+}
+
+// FILTER
+
+function filterProducts(){
+
+const search =
+document.getElementById("searchInput")
+.value.toLowerCase();
+
+const status =
+document.getElementById("statusFilter")
+.value;
+
+const filtered =
+products.filter(product=>{
+
+let matchesSearch =
+
+product.name.toLowerCase()
+.includes(search);
+
+let productStatus =
+"Available";
+
+if(product.stock <= 5){
+
+productStatus = "Low Stock";
+
+}
+
+if(product.stock === 0){
+
+productStatus = "Out Of Stock";
+
+}
+
+let matchesStatus =
+
+status === "All"
+||
+productStatus === status;
+
+return(
+matchesSearch &&
+matchesStatus
+);
+
+});
+
+renderStock(filtered);
+
+}
+
+// REFRESH
+
+function refreshStock(){
+
+renderStock();
+
+alert("Stock Refreshed Successfully");
+
+}
+
+// HISTORY
+
+function addHistory(message){
+
+historyContainer.innerHTML += `
+
+<div
+class="border-l-4 border-green-600 pl-5">
+
+<h3 class="font-bold text-xl text-slate-700">
+
+${message}
+
+</h3>
+
+<p class="text-slate-500">
+
+${new Date().toLocaleString()}
+
+</p>
+
+</div>
+
+`;
+
+}
+
+addHistory(
+"Inventory System Started"
+);
+
+// CLEAR HISTORY
+
+function clearHistory(){
+
+historyContainer.innerHTML =
+
+`<p class="text-slate-500">
+No History Available
+</p>`;
+
+}
+
+// LIVE SEARCH
+
+document.getElementById(
+"searchInput"
+).addEventListener("keyup",()=>{
+
+filterProducts();
+
+});
+
+// LIVE TIME
+
+function updateTime(){
+
+document.getElementById(
+"liveTime"
+).innerHTML =
+
+new Date().toLocaleTimeString();
+
+}
+
+setInterval(updateTime,1000);
+
+updateTime();
+
+// AUTO ALERT
+
+setTimeout(()=>{
+
+alert(
+"Inventory Notification:\n\n5 Products Low Stock"
+);
+
+},3000);
+
+</script>
+
+</body>
+
+</html>

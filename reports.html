@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Real Time Suppliers Dashboard</title>
+
+<!-- TAILWIND -->
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- FONT AWESOME -->
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+
+<!-- JSPDF -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<!-- AUTOTABLE -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+
+<!-- EXCEL -->
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+<style>
+
+body{
+
+background:
+linear-gradient(
+135deg,
+#ecfeff,
+#f0fdf4,
+#eff6ff
+);
+
+}
+
+.glow-card{
+
+transition:0.4s;
+
+}
+
+.glow-card:hover{
+
+transform:translateY(-8px);
+
+box-shadow:
+0 0 30px rgba(34,197,94,0.3);
+
+}
+
+.live-dot{
+
+width:12px;
+height:12px;
+border-radius:50%;
+background:#22c55e;
+
+animation:pulse 1s infinite;
+
+}
+
+@keyframes pulse{
+
+0%{
+transform:scale(1);
+opacity:1;
+}
+
+50%{
+transform:scale(1.6);
+opacity:0.4;
+}
+
+100%{
+transform:scale(1);
+opacity:1;
+}
+
+}
+
+.chart{
+
+animation:rotate 12s linear infinite;
+
+}
+
+@keyframes rotate{
+
+0%{
+transform:rotate(0deg);
+}
+
+100%{
+transform:rotate(360deg);
+}
+
+}
+.gradient-bg{
+background:
+linear-gradient(
+135deg,
+#eff6ff,
+#f0fdf4,
+#fdf2f8
+);
+}
+</style>
+
+</head>
+
+<body class="overflow-x-hidden">
+
+<!-- ====================================== -->
+<!-- MAIN -->
+<!-- ====================================== -->
+
+<div class="flex min-h-screen">
+
+<!-- ====================================== -->
+<!-- SIDEBAR -->
+<!-- ====================================== -->
+
+<aside
+class="w-72 bg-gradient-to-b from-slate-900 via-blue-900 to-slate-800 text-white p-6 hidden lg:block">
+
+<div class="flex items-center gap-4 mb-10">
+
+<div
+class="w-14 h-14 bg-green-500 rounded-2xl flex items-center justify-center">
+
+<i class="fa-solid fa-chart-pie text-2xl"></i>
+
+</div>
+
+<div>
+
+<h1 class="text-3xl font-black">
+Inventory
+</h1>
+
+<p class="text-slate-300">
+Reports Dashboard
+</p>
+
+</div>
+
+</div>
+
+<div
+class="bg-slate-800 p-5 rounded-2xl flex items-center justify-between mb-10">
+
+<div>
+
+<h2 class="font-bold">
+System Status
+</h2>
+
+<p class="text-slate-400 text-sm">
+Live Reports Active
+</p>
+
+</div>
+
+<div class="live-dot"></div>
+
+</div>
+
+<nav class="p-6 space-y-3">
+
+<a
+href="dashboard.html"
+class="flex items-center gap-4 p-4 rounded-2xl hover:bg-slate-700 transition">
+
+<i class="fa-solid fa-chart-line text-xl"></i>
+
+<span class="text-lg font-semibold">
+Dashboard
+</span>
+
+</a>
+
+<a
+href="Products.html"
+class="flex items-center gap-4 p-4 rounded-2xl hover:bg-slate-700 transition">
+
+<i class="fa-solid fa-box text-xl"></i>
+
+<span class="text-lg font-semibold">
+Products
+</span>
+
+</a>
+
+<a
+href="categories.html"
+class="flex items-center gap-4 p-4 rounded-2xl hover:bg-slate-700 transition">
+
+<i class="fa-solid fa-layer-group text-xl"></i>
+
+<span class="text-lg font-semibold">
+Categories
+</span>
+
+</a>
+
+<a
+href="Stock.html"
+class="flex items-center gap-4 p-4 rounded-2xl hover:bg-slate-700 transition">
+
+<i class="fa-solid fa-chart-pie text-xl"></i>
+
+<span class="text-lg font-semibold">
+Stock
+</span>
+
+</a>
+
+<a
+href="Suppliers.html"
+class="flex items-center gap-4 p-4 rounded-2xl hover:bg-slate-700 transition">
+
+<i class="fa-solid fa-truck text-xl"></i>
+
+<span class="text-lg font-semibold">
+Suppliers
+</span>
+
+</a>
+
+<a
+href="reports.html"
+class="flex items-center gap-4 bg-green-600 p-4 rounded-2xl shadow-lg">
+
+<i class="fa-solid fa-warehouse text-xl"></i>
+
+<span class="text-lg font-semibold">
+Reports
+</span>
+
+</a>
+
+
+</nav>
+
+</aside>
+
+<!-- ====================================== -->
+<!-- CONTENT -->
+<!-- ====================================== -->
+
+<div class="flex-1">
+
+<!-- HEADER -->
+
+<header
+class="bg-white shadow sticky top-0 z-40 px-6 py-5 flex justify-between items-center">
+
+<div>
+
+<h1 class="text-4xl font-black text-slate-800">
+Reports & Analytics
+</h1>
+
+<p class="text-slate-500">
+Real Time Inventory Monitoring
+</p>
+
+</div>
+
+<div
+class="bg-green-100 text-green-700 px-5 py-3 rounded-2xl flex items-center gap-3 font-bold">
+
+<div class="live-dot"></div>
+
+LIVE
+
+</div>
+
+</header>
+
+<!-- PAGE -->
+
+<div class="p-6 md:p-8">
+
+<!-- TIME -->
+
+<div
+class="bg-white p-5 rounded-3xl shadow-lg mb-10 flex justify-between items-center">
+
+<div class="flex items-center gap-4">
+
+<div class="live-dot"></div>
+
+<h2 class="text-xl font-bold text-slate-700">
+Inventory Reports Running
+</h2>
+
+</div>
+
+<p
+id="liveTime"
+class="font-bold text-slate-500">
+
+00:00:00
+
+</p>
+
+</div>
+
+<!-- CARDS -->
+
+<div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-6 mb-10">
+
+<!-- SALES -->
+
+<div
+class="bg-white p-8 rounded-3xl shadow-lg text-center glow-card">
+
+<div
+class="w-20 h-20 bg-green-100 rounded-full mx-auto flex items-center justify-center mb-5">
+
+<i class="fa-solid fa-money-bill text-4xl text-green-700"></i>
+
+</div>
+
+<h2 class="text-2xl font-bold text-slate-700">
+Sales Report
+</h2>
+
+<p
+id="salesCount"
+class="text-5xl font-black text-green-700 mt-5">
+
+250000
+
+</p>
+
+</div>
+
+<!-- STOCK -->
+
+<div
+class="bg-white p-8 rounded-3xl shadow-lg text-center glow-card">
+
+<div
+class="w-20 h-20 bg-blue-100 rounded-full mx-auto flex items-center justify-center mb-5">
+
+<i class="fa-solid fa-boxes-stacked text-4xl text-blue-700"></i>
+
+</div>
+
+<h2 class="text-2xl font-bold text-slate-700">
+Stock Report
+</h2>
+
+<p
+id="stockCount"
+class="text-5xl font-black text-blue-700 mt-5">
+
+450
+
+</p>
+
+</div>
+
+<!-- PURCHASE -->
+
+<div
+class="bg-white p-8 rounded-3xl shadow-lg text-center glow-card">
+
+<div
+class="w-20 h-20 bg-purple-100 rounded-full mx-auto flex items-center justify-center mb-5">
+
+<i class="fa-solid fa-cart-shopping text-4xl text-purple-700"></i>
+
+</div>
+
+<h2 class="text-2xl font-bold text-slate-700">
+Purchase Report
+</h2>
+
+<p
+id="purchaseCount"
+class="text-5xl font-black text-purple-700 mt-5">
+
+180
+
+</p>
+
+</div>
+
+</div>
+
+<!-- BUTTONS -->
+
+<div class="flex flex-wrap gap-5 mb-10">
+
+<button
+onclick="exportExcel()"
+class="bg-blue-600 hover:bg-blue-500 text-white px-6 py-3 rounded-2xl shadow-lg">
+
+Export Excel
+
+</button>
+
+<button
+onclick="downloadPDF()"
+class="bg-red-600 hover:bg-red-500 text-white px-6 py-3 rounded-2xl shadow-lg">
+
+Download PDF
+
+</button>
+
+</div>
+
+<!-- TABLE -->
+
+<div
+class="bg-white rounded-3xl shadow-lg overflow-x-auto mb-10">
+
+<table class="w-full text-left min-w-[900px]">
+
+<thead class="bg-slate-100">
+
+<tr>
+
+<th class="p-5">Product</th>
+<th class="p-5">Category</th>
+<th class="p-5">Price</th>
+<th class="p-5">Stock</th>
+<th class="p-5">Status</th>
+
+</tr>
+
+</thead>
+
+<tbody id="reportTable">
+
+</tbody>
+
+</table>
+
+</div>
+
+<!-- CHART -->
+
+<div
+class="bg-white p-8 rounded-3xl shadow-lg">
+
+<div class="flex justify-between items-center mb-8">
+
+<h2 class="text-3xl font-bold text-slate-700">
+Sales Analytics
+</h2>
+
+<button
+onclick="rotateChart()"
+class="bg-green-600 hover:bg-green-500 text-white px-5 py-3 rounded-2xl">
+
+Refresh Chart
+
+</button>
+
+</div>
+
+<div class="flex justify-center">
+
+<div
+id="pieChart"
+class="w-80 h-80 rounded-full chart"
+
+style="background:
+conic-gradient(
+#2563eb 0% 35%,
+#16a34a 35% 60%,
+#dc2626 60% 80%,
+#7c3aed 80% 100%
+);">
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- ====================================== -->
+<!-- JAVASCRIPT -->
+<!-- ====================================== -->
+
+<script>
+
+// ======================================
+// PRODUCTS ARRAY
+// ======================================
+
+let products = [
+
+{
+name:"Laptop",
+category:"Electronics",
+price:55000,
+stock:15,
+status:"Available"
+},
+
+{
+name:"Mobile",
+category:"Electronics",
+price:25000,
+stock:8,
+status:"Available"
+},
+
+{
+name:"Shirt",
+category:"Fashion",
+price:1000,
+stock:3,
+status:"Low Stock"
+},
+
+{
+name:"Headphone",
+category:"Accessories",
+price:1000,
+stock:3,
+status:"Low Stock"
+},
+{
+name:"chair",
+category:"Furniture",
+price:1200,
+stock:5,
+status:"Low Stock"
+},
+
+{
+name:"Table",
+category:"Furniture",
+price:7000,
+stock:12,
+status:"Available"
+}
+
+];
+
+// ======================================
+// LOAD TABLE
+// ======================================
+
+function loadTable(){
+
+const table =
+document.getElementById("reportTable");
+
+table.innerHTML = "";
+
+products.forEach(product => {
+
+table.innerHTML += `
+
+<tr class="border-b hover:bg-green-50 transition">
+
+<td class="p-5 font-bold">
+
+${product.name}
+
+</td>
+
+<td class="p-5">
+
+${product.category}
+
+</td>
+
+<td class="p-5">
+
+₹${product.price}
+
+</td>
+
+<td class="p-5">
+
+${product.stock}
+
+</td>
+
+<td class="p-5 font-bold
+${product.status === 'Low Stock'
+? 'text-red-600'
+: 'text-green-600'}">
+
+${product.status}
+
+</td>
+
+</tr>
+
+`;
+
+});
+
+}
+
+loadTable();
+
+// ======================================
+// LIVE TIME
+// ======================================
+
+function updateTime(){
+
+document.getElementById(
+"liveTime"
+).innerHTML =
+
+new Date().toLocaleTimeString();
+
+}
+
+setInterval(updateTime,1000);
+
+updateTime();
+
+// ======================================
+// EXPORT EXCEL
+// ======================================
+
+function exportExcel(){
+
+const worksheet =
+XLSX.utils.json_to_sheet(products);
+
+const workbook =
+XLSX.utils.book_new();
+
+XLSX.utils.book_append_sheet(
+workbook,
+worksheet,
+"Inventory Report"
+);
+
+XLSX.writeFile(
+workbook,
+"inventory_report.xlsx"
+);
+
+alert(
+"Excel Report Downloaded Successfully"
+);
+
+}
+
+// ======================================
+// DOWNLOAD PDF
+// ======================================
+
+async function downloadPDF(){
+
+const { jsPDF } =
+window.jspdf;
+
+const doc =
+new jsPDF();
+
+// TITLE
+
+doc.setFontSize(22);
+
+doc.text(
+"Inventory Product Report",
+20,
+20
+);
+
+// DATE
+
+doc.setFontSize(11);
+
+doc.text(
+`Generated Date: ${
+new Date().toLocaleDateString()
+}`,
+20,
+30
+);
+
+// TABLE
+
+doc.autoTable({
+
+startY:40,
+
+head:[[
+"Product",
+"Category",
+"Price",
+"Stock",
+"Status"
+]],
+
+body: products.map(product => [
+
+product.name,
+product.category,
+`₹${product.price}`,
+product.stock,
+product.status
+
+]),
+
+theme:"grid",
+
+headStyles:{
+fillColor:[34,197,94]
+},
+
+styles:{
+fontSize:11,
+cellPadding:4
+}
+
+});
+
+// SAVE
+
+doc.save(
+"inventory_report.pdf"
+);
+
+alert(
+"PDF Report Downloaded Successfully"
+);
+
+}
+
+// ======================================
+// CHART
+// ======================================
+
+function rotateChart(){
+
+const chart =
+document.getElementById("pieChart");
+
+chart.style.transform =
+"rotate(360deg) scale(1.1)";
+
+setTimeout(()=>{
+
+chart.style.transform =
+"rotate(0deg) scale(1)";
+
+},1000);
+
+}
+
+// ======================================
+// COUNTER ANIMATION
+// ======================================
+
+function animateValue(id,start,end,duration){
+
+let obj =
+document.getElementById(id);
+
+let range =
+end - start;
+
+let current =
+start;
+
+let increment =
+end > start ? 1 : -1;
+
+let stepTime =
+Math.abs(
+Math.floor(duration / range)
+);
+
+let timer =
+setInterval(function(){
+
+current += increment;
+
+obj.innerHTML = current;
+
+if(current == end){
+
+clearInterval(timer);
+
+}
+
+},stepTime);
+
+}
+
+animateValue(
+"salesCount",
+0,
+250000,
+1000
+);
+
+animateValue(
+"stockCount",
+0,
+450,
+1000
+);
+
+animateValue(
+"purchaseCount",
+0,
+180,
+1000
+);
+
+</script>
+
+</body>
+
+</html>

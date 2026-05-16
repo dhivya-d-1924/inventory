@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Inventory Product Management</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+
+<style>
+
+body{
+background:
+linear-gradient(
+135deg,
+#ecfeff,
+#f0fdf4,
+#eff6ff
+);
+}
+
+.glow-card{
+transition:0.4s;
+}
+
+.glow-card:hover{
+transform:translateY(-8px);
+box-shadow:
+0 0 30px rgba(34,197,94,0.3);
+}
+
+.live-dot{
+width:12px;
+height:12px;
+background:#22c55e;
+border-radius:50%;
+animation:pulse 1s infinite;
+}
+
+@keyframes pulse{
+
+0%{
+transform:scale(1);
+opacity:1;
+}
+
+50%{
+transform:scale(1.6);
+opacity:0.4;
+}
+
+100%{
+transform:scale(1);
+opacity:1;
+}
+
+}
+.gradient-bg{
+background:
+linear-gradient(
+135deg,
+#eff6ff,
+#f0fdf4,
+#fdf2f8
+);
+}
+</style>
+
+</head>
+
+<body class="overflow-x-hidden">
+
+<!-- MAIN -->
+
+<div class="flex min-h-screen">
+
+<!-- SIDEBAR -->
+
+<aside
+class="w-72 bg-gradient-to-b from-slate-900 via-blue-900 to-slate-800 text-white p-6 hidden lg:block">
+
+<div class="flex items-center gap-4 mb-10">
+
+<div
+class="w-14 h-14 bg-green-500 rounded-2xl flex items-center justify-center">
+
+<i class="fa-solid fa-box text-2xl"></i>
+
+</div>
+
+<div>
+
+<h1 class="text-3xl font-black">
+Inventory
+</h1>
+
+<p class="text-slate-300">
+Product Management
+</p>
+
+</div>
+
+</div>
+
+<div
+class="bg-slate-800 rounded-2xl p-5 flex justify-between items-center mb-10">
+
+<div>
+
+<h2 class="font-bold">
+System Status
+</h2>
+
+<p class="text-slate-400 text-sm">
+Inventory Active
+</p>
+
+</div>
+
+<div class="live-dot"></div>
+
+</div>
+
+<!-- NAVIGATION -->
+
+<nav class="p-6 space-y-3">
+<a
+href="dashboard.html"
+class="flex items-center gap-4 hover:bg-slate-700 p-4 rounded-2xl transition">
+
+<i class="fa-solid fa-chart-line text-xl"></i>
+
+<span class="text-lg font-semibold">
+Dashboard
+</span>
+
+</a>
+<a
+href="Products.html"
+class="flex items-center gap-4 bg-green-600 p-4 rounded-2xl shadow-lg">
+
+<i class="fa-solid fa-box text-xl"></i>
+
+<span class="text-lg font-semibold">
+Products
+</span>
+
+</a>
+
+
+
+<a
+href="categories.html"
+class="flex items-center gap-4 hover:bg-slate-700 p-4 rounded-2xl transition">
+
+<i class="fa-solid fa-layer-group text-xl"></i>
+
+<span class="text-lg font-semibold">
+Categories
+</span>
+
+</a>
+
+<a
+href="Stock.html"
+class="flex items-center gap-4 hover:bg-slate-700 p-4 rounded-2xl transition">
+
+<i class="fa-solid fa-warehouse text-xl"></i>
+
+<span class="text-lg font-semibold">
+Stock
+</span>
+
+</a>
+
+<a
+href="Suppliers.html"
+class="flex items-center gap-4 hover:bg-slate-700 p-4 rounded-2xl transition">
+
+<i class="fa-solid fa-truck text-xl"></i>
+
+<span class="text-lg font-semibold">
+Suppliers
+</span>
+
+</a>
+
+<a
+href="reports.html"
+class="flex items-center gap-4 hover:bg-slate-700 p-4 rounded-2xl transition">
+
+<i class="fa-solid fa-chart-pie text-xl"></i>
+
+<span class="text-lg font-semibold">
+Reports
+</span>
+
+</a>
+
+</nav>
+
+
+</aside>
+
+<!-- CONTENT -->
+
+<div class="flex-1">
+
+<!-- HEADER -->
+
+<header
+class="bg-white shadow sticky top-0 z-40 px-6 py-5 flex justify-between items-center">
+
+<div>
+
+<h1 class="text-4xl font-black text-slate-800">
+Product Management
+</h1>
+
+<p class="text-slate-500">
+Real Time Inventory Tracking
+</p>
+
+</div>
+
+<button
+onclick="showPopup()"
+class="bg-green-600 hover:bg-green-500 text-white px-6 py-3 rounded-2xl shadow-lg">
+
++ Add Product
+
+</button>
+
+</header>
+
+<!-- PAGE -->
+
+<div class="p-6 md:p-8">
+
+<!-- LIVE -->
+
+<div
+class="bg-white rounded-3xl shadow-lg p-5 flex justify-between items-center mb-10">
+
+<div class="flex items-center gap-4">
+
+<div class="live-dot"></div>
+
+<h2 class="text-xl font-bold text-slate-700">
+Inventory Sync Running
+</h2>
+
+</div>
+
+<p
+id="liveTime"
+class="font-bold text-slate-500">
+
+00:00:00
+
+</p>
+
+</div>
+
+<!-- DASHBOARD -->
+
+<div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-6 mb-10">
+
+<!-- CARD -->
+
+<div
+class="bg-white p-6 rounded-3xl shadow-lg text-center glow-card">
+
+<div
+class="w-20 h-20 bg-blue-100 rounded-full mx-auto flex items-center justify-center mb-5">
+
+<i class="fa-solid fa-box text-4xl text-blue-700"></i>
+
+</div>
+
+<h2 class="text-xl font-bold text-slate-700">
+Total Products
+</h2>
+
+<p
+id="totalProducts"
+class="text-5xl font-black text-blue-700 mt-4">
+
+5
+
+</p>
+
+</div>
+
+<!-- CARD -->
+
+<div
+class="bg-white p-6 rounded-3xl shadow-lg text-center glow-card">
+
+<div
+class="w-20 h-20 bg-green-100 rounded-full mx-auto flex items-center justify-center mb-5">
+
+<i class="fa-solid fa-indian-rupee-sign text-4xl text-green-700"></i>
+
+</div>
+
+<h2 class="text-xl font-bold text-slate-700">
+Inventory Value
+</h2>
+
+<p
+id="inventoryValue"
+class="text-4xl font-black text-green-700 mt-4">
+
+₹0
+
+</p>
+
+</div>
+
+<!-- CARD -->
+
+<div
+class="bg-white p-6 rounded-3xl shadow-lg text-center glow-card">
+
+<div
+class="w-20 h-20 bg-red-100 rounded-full mx-auto flex items-center justify-center mb-5">
+
+<i class="fa-solid fa-triangle-exclamation text-4xl text-red-700"></i>
+
+</div>
+
+<h2 class="text-xl font-bold text-slate-700">
+Low Stock
+</h2>
+
+<p
+id="lowStock"
+class="text-5xl font-black text-red-700 mt-4">
+
+0
+
+</p>
+
+</div>
+
+<!-- CARD -->
+
+<div
+class="bg-white p-6 rounded-3xl shadow-lg text-center glow-card">
+
+<div
+class="w-20 h-20 bg-purple-100 rounded-full mx-auto flex items-center justify-center mb-5">
+
+<i class="fa-solid fa-layer-group text-4xl text-purple-700"></i>
+
+</div>
+
+<h2 class="text-xl font-bold text-slate-700">
+Categories
+</h2>
+
+<p
+id="totalCategories"
+class="text-5xl font-black text-purple-700 mt-4">
+
+4
+
+</p>
+
+</div>
+
+</div>
+
+<!-- SEARCH -->
+
+<div
+class="bg-white p-6 rounded-3xl shadow-lg mb-10">
+
+<div class="grid md:grid-cols-5 gap-5">
+
+<input
+type="text"
+id="searchInput"
+placeholder="Search Product / Barcode"
+class="border-2 border-slate-200 p-4 rounded-2xl">
+
+<select
+id="categoryFilter"
+class="border-2 border-slate-200 p-4 rounded-2xl">
+
+<option value="All">
+All Categories
+</option>
+
+<option>Electronics</option>
+<option>Accessories</option>
+<option>Furniture</option>
+<option>Fashion</option>
+
+</select>
+
+<select
+id="stockFilter"
+class="border-2 border-slate-200 p-4 rounded-2xl">
+
+<option value="All">
+All Stock
+</option>
+
+<option value="Low">
+Low Stock
+</option>
+
+<option value="High">
+High Stock
+</option>
+
+</select>
+
+<select
+id="priceSort"
+class="border-2 border-slate-200 p-4 rounded-2xl">
+
+<option value="default">
+Sort By Price
+</option>
+
+<option value="lowToHigh">
+Low To High
+</option>
+
+<option value="highToLow">
+High To Low
+</option>
+
+</select>
+
+<button
+onclick="filterProducts()"
+class="bg-green-600 hover:bg-green-500 text-white rounded-2xl shadow-lg">
+
+Search
+
+</button>
+
+</div>
+
+</div>
+
+<!-- TABLE -->
+
+<div
+class="bg-white rounded-3xl shadow-lg overflow-x-auto">
+
+<table class="w-full text-left min-w-[1200px]">
+
+<thead
+class="bg-gradient-to-r from-blue-600 to-emerald-500 text-white">
+
+<tr>
+
+<th class="p-5">Barcode</th>
+<th class="p-5">Product</th>
+<th class="p-5">Category</th>
+<th class="p-5">Price</th>
+<th class="p-5">Quantity</th>
+<th class="p-5">Expiry</th>
+<th class="p-5">Actions</th>
+
+</tr>
+
+</thead>
+
+<tbody id="productTable"></tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- POPUP -->
+
+<div
+id="popup"
+class="fixed inset-0 bg-black/50 hidden justify-center items-center z-50 p-5 overflow-auto">
+
+<div
+class="bg-white rounded-3xl w-full max-w-5xl p-8">
+
+<div class="flex justify-between items-center mb-8">
+
+<h2 class="text-4xl font-black">
+Add Product
+</h2>
+
+<button
+onclick="closePopup()"
+class="text-4xl">
+
+×
+
+</button>
+
+</div>
+
+<form
+id="productForm"
+class="grid md:grid-cols-2 gap-6">
+
+<!-- PRODUCT NAME -->
+
+<div>
+
+<label class="font-bold block mb-2">
+Product Name
+</label>
+
+<input
+type="text"
+id="productName"
+placeholder="Enter product name"
+class="w-full border-2 border-slate-300 p-4 rounded-2xl outline-none focus:border-green-500">
+
+<p
+id="nameError"
+class="text-red-600 text-sm mt-2 hidden">
+
+Product name is required
+
+</p>
+
+</div>
+
+<!-- CATEGORY MANAGEMENT -->
+
+<div class="md:col-span-2">
+
+<label class="font-bold block mb-2">
+Category Management
+</label>
+
+<div class="grid md:grid-cols-3 gap-4">
+
+<!-- CATEGORY SELECT -->
+
+<select
+id="category"
+class="w-full border-2 border-slate-300 p-4 rounded-2xl outline-none focus:border-green-500">
+
+<option value="">
+Select Category
+</option>
+
+<option>Electronics</option>
+<option>Accessories</option>
+<option>Furniture</option>
+<option>Fashion</option>
+
+</select>
+
+<!-- NEW CATEGORY -->
+
+<input
+type="text"
+id="newCategory"
+placeholder="Create New Category"
+class="w-full border-2 border-slate-300 p-4 rounded-2xl outline-none focus:border-green-500">
+
+<!-- BUTTON -->
+
+<button
+type="button"
+onclick="addCategory()"
+class="bg-green-600 hover:bg-green-500 text-white rounded-2xl shadow-lg transition">
+
++ Add Category
+
+</button>
+
+</div>
+
+<p
+id="categoryAddError"
+class="text-red-600 text-sm mt-2 hidden">
+
+Category already exists or empty
+
+</p>
+
+<p
+id="categoryError"
+class="text-red-600 text-sm mt-2 hidden">
+
+Please select category
+
+</p>
+
+</div>
+
+<!-- BARCODE -->
+
+<div>
+
+<label class="font-bold block mb-2">
+Barcode
+</label>
+
+<input
+type="text"
+id="barcode"
+placeholder="Enter barcode"
+class="w-full border-2 border-slate-300 p-4 rounded-2xl outline-none focus:border-green-500">
+
+<p
+id="barcodeError"
+class="text-red-600 text-sm mt-2 hidden">
+
+Barcode must contain 8 to 15 digits
+
+</p>
+
+</div>
+
+<!-- MANUFACTURE DATE -->
+
+<div>
+
+<label class="font-bold block mb-2">
+Manufacture Date
+</label>
+
+<input
+type="date"
+id="manufactureDate"
+class="w-full border-2 border-slate-300 p-4 rounded-2xl outline-none focus:border-green-500">
+
+<p
+id="manufactureError"
+class="text-red-600 text-sm mt-2 hidden">
+
+Manufacture date cannot be future date
+
+</p>
+
+</div>
+
+<!-- EXPIRY DATE -->
+
+<div>
+
+<label class="font-bold block mb-2">
+Expiry Date
+</label>
+
+<input
+type="date"
+id="expiryDate"
+class="w-full border-2 border-slate-300 p-4 rounded-2xl outline-none focus:border-green-500">
+
+<p
+id="expiryError"
+class="text-red-600 text-sm mt-2 hidden">
+
+Expiry date must be future date
+
+</p>
+
+</div>
+
+<!-- QUANTITY -->
+
+<div>
+
+<label class="font-bold block mb-2">
+Quantity
+</label>
+
+<input
+type="number"
+id="quantity"
+placeholder="Enter quantity"
+class="w-full border-2 border-slate-300 p-4 rounded-2xl outline-none focus:border-green-500">
+
+<p
+id="quantityError"
+class="text-red-600 text-sm mt-2 hidden">
+
+Quantity must be greater than 0
+
+</p>
+
+</div>
+
+<!-- PRICE -->
+
+<div>
+
+<label class="font-bold block mb-2">
+Price
+</label>
+
+<input
+type="number"
+id="price"
+placeholder="Enter price"
+class="w-full border-2 border-slate-300 p-4 rounded-2xl outline-none focus:border-green-500">
+
+<p
+id="priceError"
+class="text-red-600 text-sm mt-2 hidden">
+
+Price must be greater than 0
+
+</p>
+
+</div>
+
+<!-- BUTTON -->
+
+<div class="md:col-span-2">
+
+<button
+type="submit"
+class="bg-green-600 hover:bg-green-500 text-white px-10 py-4 rounded-2xl shadow-lg transition">
+
+Save Product
+
+</button>
+
+</div>
+
+</form>
+
+</div>
+
+</div>
+
+<!-- JAVASCRIPT -->
+
+<script>
+
+// PRODUCTS
+
+let products = [
+
+{
+name:"Laptop",
+barcode:"8901234567001",
+category:"Electronics",
+price:55000,
+quantity:10,
+expiry:"2027-12-12"
+},
+
+{
+name:"Mobile",
+barcode:"8901234567002",
+category:"Electronics",
+price:25000,
+quantity:8,
+expiry:"2027-10-10"
+},
+
+{
+name:"Headphone",
+barcode:"8901234567003",
+category:"Accessories",
+price:2500,
+quantity:5,
+expiry:"2026-11-11"
+},
+
+{
+name:"Keyboard",
+barcode:"8901234567004",
+category:"Accessories",
+price:1800,
+quantity:15,
+expiry:"2027-09-15"
+},
+
+{
+name:"Mouse",
+barcode:"8901234567005",
+category:"Accessories",
+price:900,
+quantity:20,
+expiry:"2027-05-12"
+}
+
+];
+
+// ======================================
+// CATEGORY ARRAY
+// ======================================
+
+let categories = [
+
+"Electronics",
+"Accessories",
+"Furniture",
+"Fashion"
+
+];
+
+// ======================================
+// ADD CATEGORY
+// ======================================
+
+function addCategory(){
+
+const newCategory =
+document.getElementById("newCategory");
+
+const categorySelect =
+document.getElementById("category");
+
+const categoryFilter =
+document.getElementById("categoryFilter");
+
+const error =
+document.getElementById("categoryAddError");
+
+const categoryName =
+newCategory.value.trim();
+
+// RESET ERROR
+
+error.classList.add("hidden");
+
+// VALIDATION
+
+if(
+categoryName === ""
+||
+categories.includes(categoryName)
+){
+
+error.classList.remove("hidden");
+
+return;
+
+}
+
+// ADD TO ARRAY
+
+categories.push(categoryName);
+
+// CREATE OPTION FOR FORM
+
+const option1 =
+document.createElement("option");
+
+option1.value = categoryName;
+
+option1.textContent = categoryName;
+
+categorySelect.appendChild(option1);
+
+// CREATE OPTION FOR FILTER
+
+const option2 =
+document.createElement("option");
+
+option2.value = categoryName;
+
+option2.textContent = categoryName;
+
+categoryFilter.appendChild(option2);
+
+// RESET INPUT
+
+newCategory.value = "";
+
+// SUCCESS
+
+alert(
+"Category Added Successfully"
+);
+
+}
+
+// TABLE
+
+const table =
+document.getElementById("productTable");
+
+// RENDER PRODUCTS
+
+function renderProducts(data = products){
+
+table.innerHTML = "";
+
+data.forEach((product,index)=>{
+
+table.innerHTML += `
+
+<tr class="border-b hover:bg-green-50 transition">
+
+<td class="p-4">
+
+<div class="bg-white p-3 rounded-xl shadow w-[220px]">
+
+<svg id="barcode-${index}"></svg>
+
+<p class="text-center text-xs font-bold mt-2">
+
+${product.barcode}
+
+</p>
+
+</div>
+
+</td>
+
+<td class="p-4 font-bold">
+
+${product.name}
+
+</td>
+
+<td class="p-4">
+
+${product.category}
+
+</td>
+
+<td class="p-4 text-green-700 font-bold">
+
+₹${product.price}
+
+</td>
+
+<td class="p-4">
+
+<span class="${
+product.quantity <= 5
+? 'text-red-700'
+: 'text-green-700'
+} font-bold">
+
+${product.quantity}
+
+</span>
+
+</td>
+
+<td class="p-4">
+
+${product.expiry}
+
+</td>
+
+<td class="p-4 flex gap-3">
+
+<button
+onclick="editProduct(${index})"
+class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-xl">
+
+Edit
+
+</button>
+
+<button
+onclick="deleteProduct(${index})"
+class="bg-red-600 hover:bg-red-500 text-white px-4 py-2 rounded-xl">
+
+Delete
+
+</button>
+
+</td>
+
+</tr>
+
+`;
+
+});
+
+// BARCODE
+
+data.forEach((product,index)=>{
+
+JsBarcode(
+`#barcode-${index}`,
+product.barcode,
+{
+format:"CODE128",
+width:2,
+height:50,
+displayValue:false
+}
+);
+
+});
+
+// DASHBOARD UPDATE
+
+document.getElementById(
+"totalProducts"
+).innerHTML = products.length;
+
+let totalValue = 0;
+
+products.forEach(product => {
+
+totalValue +=
+product.price * product.quantity;
+
+});
+
+document.getElementById(
+"inventoryValue"
+).innerHTML =
+
+"₹" + totalValue.toLocaleString();
+
+const lowStockProducts =
+products.filter(product =>
+
+product.quantity <= 5
+
+);
+
+document.getElementById(
+"lowStock"
+).innerHTML =
+
+lowStockProducts.length;
+
+}
+
+renderProducts();
+
+// CATEGORY ADD
+
+function addCategory(){
+
+const newCategory =
+document.getElementById("newCategory");
+
+const categoryName =
+newCategory.value.trim();
+
+const error =
+document.getElementById("categoryAddError");
+
+error.classList.add("hidden");
+
+if(
+categoryName === ""
+||
+categories.includes(categoryName)
+){
+
+error.classList.remove("hidden");
+
+return;
+
+}
+
+categories.push(categoryName);
+
+<!-- JAVASCRIPT VALIDATION -->
+
+const form =
+document.getElementById("productForm");
+
+form.addEventListener("submit", function(e){
+
+e.preventDefault();
+
+let valid = true;
+
+// INPUTS
+
+const productName =
+document.getElementById("productName");
+
+const category =
+document.getElementById("category");
+
+const barcode =
+document.getElementById("barcode");
+
+const manufactureDate =
+document.getElementById("manufactureDate");
+
+const expiryDate =
+document.getElementById("expiryDate");
+
+const quantity =
+document.getElementById("quantity");
+
+const price =
+document.getElementById("price");
+
+// RESET ERRORS
+
+document.querySelectorAll(
+"[id$='Error']"
+).forEach(error => {
+
+error.classList.add("hidden");
+
+});
+
+// TODAY DATE
+
+const today =
+new Date().toISOString().split("T")[0];
+
+// PRODUCT NAME
+
+if(productName.value.trim() === ""){
+
+document.getElementById(
+"nameError"
+).classList.remove("hidden");
+
+valid = false;
+
+}
+
+// CATEGORY
+
+if(category.value === ""){
+
+document.getElementById(
+"categoryError"
+).classList.remove("hidden");
+
+valid = false;
+
+}
+
+// BARCODE
+
+const barcodePattern =
+/^[0-9]{8,15}$/;
+
+if(
+!barcodePattern.test(barcode.value)
+){
+
+document.getElementById(
+"barcodeError"
+).classList.remove("hidden");
+
+valid = false;
+
+}
+
+// MANUFACTURE DATE
+// ONLY PAST OR TODAY ALLOWED
+
+if(
+manufactureDate.value === ""
+||
+manufactureDate.value > today
+){
+
+document.getElementById(
+"manufactureError"
+).classList.remove("hidden");
+
+valid = false;
+
+}
+
+// EXPIRY DATE
+// ONLY FUTURE DATE ALLOWED
+
+if(
+expiryDate.value === ""
+||
+expiryDate.value <= today
+){
+
+document.getElementById(
+"expiryError"
+).classList.remove("hidden");
+
+valid = false;
+
+}
+
+// QUANTITY
+
+if(
+quantity.value === ""
+||
+Number(quantity.value) <= 0
+){
+
+document.getElementById(
+"quantityError"
+).classList.remove("hidden");
+
+valid = false;
+
+}
+
+// PRICE
+
+if(
+price.value === ""
+||
+Number(price.value) <= 0
+){
+
+document.getElementById(
+"priceError"
+).classList.remove("hidden");
+
+valid = false;
+
+}
+
+// FINAL SUBMIT
+
+if(valid){
+
+alert(
+"Product Saved Successfully"
+);
+
+form.reset();
+
+}
+
+});
+
+
+// FORM DROPDOWN
+
+const option1 =
+document.createElement("option");
+
+option1.value = categoryName;
+
+option1.textContent = categoryName;
+
+document.getElementById("category")
+.appendChild(option1);
+
+// FILTER DROPDOWN
+
+const option2 =
+document.createElement("option");
+
+option2.value = categoryName;
+
+option2.textContent = categoryName;
+
+document.getElementById("categoryFilter")
+.appendChild(option2);
+
+// UPDATE CATEGORY COUNT
+
+document.getElementById(
+"totalCategories"
+).innerHTML = categories.length;
+
+newCategory.value = "";
+
+alert("Category Added Successfully");
+
+}
+
+// FILTER + SORT
+
+function filterProducts(){
+
+const search =
+document.getElementById("searchInput")
+.value.toLowerCase();
+
+const category =
+document.getElementById("categoryFilter")
+.value;
+
+const stock =
+document.getElementById("stockFilter")
+.value;
+
+const priceSort =
+document.getElementById("priceSort")
+.value;
+
+let filtered =
+products.filter(product => {
+
+let matchesSearch =
+
+product.name.toLowerCase()
+.includes(search)
+
+||
+
+product.barcode.includes(search);
+
+let matchesCategory =
+
+category === "All"
+
+||
+
+product.category === category;
+
+let matchesStock = true;
+
+if(stock === "Low"){
+
+matchesStock =
+product.quantity <= 5;
+
+}
+
+if(stock === "High"){
+
+matchesStock =
+product.quantity > 5;
+
+}
+
+return(
+matchesSearch &&
+matchesCategory &&
+matchesStock
+);
+
+});
+
+// SORT PRICE
+
+if(priceSort === "lowToHigh"){
+
+filtered.sort((a,b)=>
+
+a.price - b.price
+
+);
+
+}
+
+if(priceSort === "highToLow"){
+
+filtered.sort((a,b)=>
+
+b.price - a.price
+
+);
+
+}
+
+renderProducts(filtered);
+
+}
+
+// DELETE
+
+function deleteProduct(index){
+
+if(confirm("Delete Product?")){
+
+products.splice(index,1);
+
+renderProducts();
+
+}
+
+}
+
+// EDIT
+
+function editProduct(index){
+
+const newPrice =
+prompt(
+"Enter New Price",
+products[index].price
+);
+
+products[index].price =
+Number(newPrice);
+
+renderProducts();
+
+}
+
+// POPUP
+
+function showPopup(){
+
+document.getElementById("popup")
+.classList.remove("hidden");
+
+document.getElementById("popup")
+.classList.add("flex");
+
+}
+
+function closePopup(){
+
+document.getElementById("popup")
+.classList.add("hidden");
+
+}
+
+// FORM SUBMIT
+
+document.getElementById(
+"productForm"
+).addEventListener("submit", function(e){
+
+e.preventDefault();
+
+const productName =
+document.getElementById("productName");
+
+const category =
+document.getElementById("category");
+
+const barcode =
+document.getElementById("barcode");
+
+const expiryDate =
+document.getElementById("expiryDate");
+
+const quantity =
+document.getElementById("quantity");
+
+const price =
+document.getElementById("price");
+
+products.push({
+
+name: productName.value,
+barcode: barcode.value,
+category: category.value,
+price: Number(price.value),
+quantity: Number(quantity.value),
+expiry: expiryDate.value
+
+});
+
+renderProducts();
+
+alert(
+"Product Added Successfully"
+);
+
+this.reset();
+
+closePopup();
+
+});
+
+// LIVE TIME
+
+function updateTime(){
+
+document.getElementById(
+"liveTime"
+).innerHTML =
+
+new Date().toLocaleTimeString();
+
+}
+
+setInterval(updateTime,1000);
+
+updateTime();
+
+</script>
+
+</body>
+
+</html>
